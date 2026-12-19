@@ -49,6 +49,7 @@ jobs:
       - if: matrix.suite == 'http'
         run: |
           node tools/backup.mjs
+          node tools/recover-local.mjs
           node tools/inspect.mjs
           node tools/deploy-preview.mjs --check
           npm audit --omit=dev --audit-level=high

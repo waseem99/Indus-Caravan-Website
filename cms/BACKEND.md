@@ -47,3 +47,9 @@ Only the initial 201 includes generate_lead and a page path. Duplicate success r
 ## Release dependencies
 
 Confirm Sakura plan and Node/PostgreSQL support or approved alternate runtime, routing coexistence with PHP and /blog/, media ownership, backup policy, mail provider, privacy terms, analytics access, priority pages and ten tour URLs. Verify authenticated sender delivery, live data handling, external monitoring, redirects, analytics and cross-site paths in an approved isolated environment. Require release approval and a tested restore plan before any production action.
+
+## Recovery drill and evidence
+
+Use `node --env-file=.env tools/recover-local.mjs` on a disposable loopback cluster only, after running the backup script. The role needs CREATEDB. The drill reads the latest encrypted local snapshot or an explicitly supplied private .enc file and uses the matching secret. It creates a separate random database, applies matching migrations, orders inserts by foreign keys, compares rows, advances sequences and removes only its own successful drill database. A failed drill leaves its isolated database for diagnosis. Never upload a client snapshot to CI. CI uses its own generated fixtures. A local recovery test is distinct from a live hosting restore.
+
+The private media store uses Preview-only credentials. Uploaded content is keyed by SHA-256, so multiple editorial records can share one object. Do not delete a shared file when removing a tour. The verifier removes only its own synthetic uploads and accounts. A staged migration retains the PostgreSQL recovery copy and excludes all private data from Git. Backups run on a guarded release. Do not treat them as a daily schedule.
