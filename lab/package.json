@@ -1,0 +1,1 @@
+{"name":"tour-model-lab","private":true,"type":"module","scripts":{"test":"node smoke.mjs"},"dependencies":{"@payloadcms/db-sqlite":"^3.97.0","payload":"^3.97.0"}}

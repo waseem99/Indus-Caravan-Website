@@ -1,0 +1,26 @@
+name: Tour model smoke test
+on:
+  push:
+    paths: ['lab/**', '.github/workflows/tour-lab.yml']
+  pull_request:
+    paths: ['lab/**', '.github/workflows/tour-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm ci --no-audit --no-fund
+        working-directory: lab
+      - run: npm test
+        working-directory: lab
+        env:
+          PAYLOAD_DISABLE_TELEMETRY: 'true'
