@@ -49,6 +49,7 @@ jobs:
       - if: matrix.suite == 'http'
         run: |
           node tools/backup.mjs
+          node tools/backup-test.mjs
           node tools/recover-local.mjs
           node tools/inspect.mjs
           node tools/deploy-preview.mjs --check

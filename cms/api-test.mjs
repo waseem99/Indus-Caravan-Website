@@ -26,6 +26,7 @@ try{
     await sleep(500)
   }
   assert.equal((await fetch(base+'/health')).status,200)
+  assert.equal((await fetch(base+'/health/maintenance')).status,404)
   assert.equal((await fetch(base+'/admin')).status,200)
   const password=randomBytes(24).toString('hex')
   const owner={email:'owner@example.invalid',password}
