@@ -3,8 +3,7 @@ import pg from 'pg'
 import {get,put,digest} from '../objects.mjs'
 import assert from 'node:assert/strict'
 import {setTimeout as pause} from 'node:timers/promises'
-const db=new pg.Client({connectionString:process.env.DATABASE_URL})
-await db.connect()
+const db=new pg.Pool({connectionString:process.env.DATABASE_URL,max:2})
 try{
  const rows=(await db.query('SELECT i.id,i.bytes,m.mime_type FROM indus_cms_preview.image_data i JOIN indus_cms_preview.media m ON i.media_i_d=m.id WHERE i.object_key IS NULL')).rows
  const groups=new Map()
