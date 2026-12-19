@@ -3,3 +3,6 @@
 *.tsbuildinfo
 media/
 node_modules/
+
+source.b64
+assets/

@@ -4,7 +4,7 @@ const staff=({req})=>['editor','admin'].includes(req.user?.role)
 export const files={
   slug:'image-data',admin:{hidden:true},
   access:{create:never,read:never,update:never,delete:never},
-  fields:[{name:'mediaID',type:'number',required:true,unique:true},{name:'bytes',type:'textarea',required:true}]
+  fields:[{name:'mediaID',type:'number',required:true,unique:true},{name:'bytes',type:'textarea',required:true,maxLength:2796204}]
 }
 async function lookup(req,id){
   return (await req.payload.find({collection:'image-data',req,overrideAccess:true,limit:1,

@@ -35,7 +35,8 @@ try{
   await request('users',admin,{...staff,role:'editor'},201)
   const editor=(await (await request('users/login',null,staff)).json()).token
   await request('users',editor,{role:'admin',email:'invalid@example.invalid',password},403)
-  const bytes=await sharp({create:{width:16,height:16,channels:3,background:'green'}}).png().toBuffer()
+  const bytes=await sharp(randomBytes(200*200*3),{raw:{width:200,height:200,channels:3}}).png().toBuffer()
+  assert(bytes.toString('base64').length>40000)
   const upload=new FormData()
   upload.append('_payload',JSON.stringify({alt:'Fixture'}))
   upload.append('file',new Blob([bytes],{type:'image/png'}),'sample.png')

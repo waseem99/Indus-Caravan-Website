@@ -22,3 +22,20 @@ The GitHub workflow uses separate temporary PostgreSQL service containers. Run t
 ## Isolated Preview database
 
 The initial staging migration uses only the indus_cms_preview PostgreSQL schema. The unshipped default-schema migration has been superseded. Existing disposable local records in the default schema will not be imported. Use only the designated staging database. The Vercel deployment target must be explicitly set to staging, with the preview runtime and project guard enforced. Omission of the target can select production for a new project.
+
+## English tour import (one-time, protected staging only)
+
+From cms/ with Python 3, lxml and curl, run the following in a trusted working copy. Keep the snapshot, generated bundle and asset files outside Git. The public route list and manually curated destination links are in tools/. Review them before a new snapshot, especially if the site changes.
+
+```sh
+umask 077
+work=$(mktemp -d)
+python tools/snapshot.py "$work/site"
+python tools/catalog.py "$work/site" tools/filters.json source.b64
+```
+
+Review the bundle before use. This extracts the English listing, itinerary groups, tour covers and slider images, summaries, available metadata and homepage recommendations. It excludes departure and cancellation terms. Confirm the conflicting year on tour17 before publication. Destinations are linked labels, not researched guide pages.
+
+Use only the already migrated, dedicated Preview with protection enabled, no active editors, a backup and no published tours. Supply source.b64 privately to a single staging build, outside public/. The one-time build command is `node tools/import.mjs && node preview.mjs && node tools/verify.mjs`. Routine builds use `node preview.mjs` without the bundle. Never add the import to the normal build or CI. Local rehearsals can set MOCK_IMAGES=1 on a disposable loopback database. Never use mocked media on staging.
+
+The importer resumes by original media URL, destination name and tour route. It skips existing records, fills only an empty homepage and checks source parity. A mismatch requires review, never a blanket reset. Images use atomic metadata and byte writes tied to the current schema. The verifier is for the initial snapshot only. It starts the built app on loopback, tests an editor session, checks content and images, briefly publishes a synthetic tour inside Preview and cleans up the temporary record and accounts. Check cleanup if the build is interrupted. Confirm the protected deployment URL separately after rollout.
