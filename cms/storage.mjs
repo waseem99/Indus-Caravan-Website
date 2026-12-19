@@ -11,7 +11,7 @@ async function lookup(req,id){
     where:{mediaID:{equals:id}}})).docs[0]
 }
 export const media={
-  slug:'media',access:{read:staff,create:staff,update:staff,delete:({req})=>req.user?.role==='admin'},
+  slug:'media',access:{read:ctx=>staff(ctx) && (ctx.isReadingStaticFile ? {id:{exists:true}} : true),create:staff,update:staff,delete:({req})=>req.user?.role==='admin'},
   upload:{disableLocalStorage:true,mimeTypes:['image/jpeg','image/png','image/webp'],
     handlers:[async(req,{doc})=>{
       if(!staff({req}) || !doc)return new Response(null,{status:403})

@@ -12,6 +12,9 @@ jobs:
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      matrix:
+        suite: [model, http]
     services:
       postgres:
         image: postgres:17
@@ -39,13 +42,7 @@ jobs:
       - run: echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: npm ci --no-audit --no-fund
       - run: npm run payload -- migrate
-      - run: npm test
-      - run: npm run build
-      - name: Start and check the admin and API
-        run: |
-          npm start -- -H 127.0.0.1 -p 3155 &
-          pid=$!
-          trap 'kill "$pid" || true' EXIT
-          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:3155/health | grep ready
-          curl -fsSL http://127.0.0.1:3155/admin > /dev/null
-          curl -fsS http://127.0.0.1:3155/api/tours | grep totalDocs
+      - if: matrix.suite == 'model'
+        run: npm test
+      - if: matrix.suite == 'http'
+        run: npm run build && node api-test.mjs
