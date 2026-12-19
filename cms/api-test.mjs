@@ -47,4 +47,17 @@ try{
   await request('tours?draft=true',editor,{title:'Example',route:'/tour/trek99/',cover:doc.id,_status:'draft'},201)
   assert.equal((await (await request('tours')).json()).totalDocs,0)
   console.log('PASS: health, admin, logins, roles, protected image round trip and draft privacy')
+  const lead={name:'QA',country:'PK',email:'qa@example.invalid',visitor:'traveller',dates:'Flexible',groupSize:1,message:'Test',requestKey:randomBytes(16).toString('hex')}
+  const send=data=>fetch(base+'/service/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  assert.equal((await send({...lead,groupSize:0})).status,422)
+  const first=await send(lead)
+  assert.equal(first.status,201)
+  assert.equal((await first.json()).delivery,'simulated')
+  for(let i=1;i<10;i++)assert.equal((await (await send(lead)).json()).duplicate,true)
+  assert.equal((await send(lead)).status,429)
+  assert.equal((await (await request('enquiries',editor)).json()).totalDocs,1)
+  await request('enquiries',null,null,403)
+  assert.equal((await fetch(base+'/service/enquiries.csv')).status,403)
+  assert.equal((await fetch(base+'/service/enquiries.csv',{headers:{Authorization:'JWT '+admin}})).status,200)
+  console.log('PASS: submission, validation, deduplication, rate limit, CSV and access control')
 }finally{server.kill()}
