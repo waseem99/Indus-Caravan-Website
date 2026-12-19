@@ -1,8 +1,9 @@
+import {social} from './modules.mjs'
 const admin = ({req: {user}}) => user?.role === 'admin'
 const staff = ({req: {user}}) => ['admin','editor'].includes(user?.role)
 const published = ctx => staff(ctx) || { _status: { equals: "published" } }
 export const users = {
-  slug:'users', auth:true,
+  slug:'users', auth:{maxLoginAttempts:5,lockTime:900000,tokenExpiration:7200,forgotPassword:{expiration:900000}},
   access:{ create:admin, update:admin, delete:admin, read:ctx=>admin(ctx)|| (staff(ctx)?{id:{equals:ctx.req.user.id}}:false) },
   hooks:{beforeChange:[async({req,data,operation})=>{
     if(operation==='create' && !(await req.payload.count({collection:'users',req})).totalDocs)data.role='admin'
@@ -30,12 +31,12 @@ export const tours = {
       {name:'period',type:'text',required:true},{name:'description',type:'textarea',required:true}
     ]},
     {name:'inclusions',type:'textarea'},
-    {name:'seoTitle',type:'text'}, {name:'seoDescription',type:'textarea'}
+    ...social,{name:'seoTitle',type:'text'}, {name:'seoDescription',type:'textarea'}
   ]
 }
 export const destinations={
   slug:'destinations', admin:{useAsTitle:'name'}, versions:{drafts:true},access:tours.access,
-  fields:[{name:'name',type:'text',required:true},{name:'overview',type:'textarea'},
+  fields:[...social,{name:'gallery',type:'upload',relationTo:'media',hasMany:true},{name:'name',type:'text',required:true},{name:'overview',type:'textarea'},
     {name:'cover',type:'upload',relationTo:'media'}]
 }
 export const site={
