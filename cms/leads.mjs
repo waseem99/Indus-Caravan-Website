@@ -1,10 +1,11 @@
 import {createHmac} from 'node:crypto'
-import {pathOK,record} from './modules.mjs'
+import {pathOK} from './modules.mjs'
 const failure=(status,error)=>Response.json({error},{status})
 const short=(s,n=120)=>typeof s==='string'&&s.trim().length>0&&s.length<=n&&!/[\x00-\x1f]/.test(s)
 export const tracking=(type,route)=>({event:type==='form'?'generate_lead':'whatsapp_click',page_path:route})
 export async function submit(app,req){
- if(req.headers.get('origin')&&new URL(req.url).host!==new URL(req.headers.get('origin')).host)return failure(403,'Origin')
+ const origin=req.headers.get("origin")
+ if(origin&&origin!==new URL(req.url).origin)return failure(403,"Origin")
  if(req.headers.get('content-type')?.split(';')[0]!=='application/json')return failure(415,'JSON required')
  if(Number(req.headers.get('content-length'))>16384)return failure(413,'Size')
  const raw=await req.text()
