@@ -18,3 +18,7 @@ Use Node 24.24.0 and npm ci in cms/. Supply DATABASE_URL for a dedicated empty P
 Run each suite on a separate, freshly migrated, disposable local indus_stage database. npm test covers role checks, media persistence, destinations, homepage, tour durations, filters and revision visibility. After building, node --env-file=.env api-test.mjs starts a server on loopback port 3155 for the HTTP suite. Never run fixtures on hosted data.
 
 The GitHub workflow uses separate temporary PostgreSQL service containers. Run the Vercel build with node preview.mjs from cms/ only on the dedicated protected Preview with a staging-only DATABASE_URL and PAYLOAD_SECRET. This command builds before applying pending migrations. Do not point at shared or live data. Keep deployment protection on during first-user setup. Verify health, sign-in, image upload and retrieval, draft visibility, publication and persistence after redeploy. To roll back select the preceding compatible Preview and restore a pre-migration backup if required. No production alias, public domain or email change is included.
+
+## Isolated Preview database
+
+The initial staging migration uses only the indus_cms_preview PostgreSQL schema. The unshipped default-schema migration has been superseded. Existing disposable local records in the default schema will not be imported. Use only the designated staging database. The Vercel deployment target must be explicitly set to staging, with the preview runtime and project guard enforced. Omission of the target can select production for a new project.

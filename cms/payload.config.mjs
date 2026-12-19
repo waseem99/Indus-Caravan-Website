@@ -9,7 +9,7 @@ if(!process.env.PAYLOAD_SECRET || !process.env.DATABASE_URL) throw Error('Set st
 export default buildConfig({
   secret:process.env.PAYLOAD_SECRET, telemetry:false, sharp,
   admin:{user:'users',meta:{titleSuffix:' · Indus Caravan CMS'}},
-  db:postgresAdapter({pool:{connectionString:process.env.DATABASE_URL,max:3},push:false}),
+  db:postgresAdapter({schemaName:'indus_cms_preview',pool:{connectionString:process.env.DATABASE_URL,max:3},push:false}),
   upload:{limits:{fileSize:2097152},abortOnLimit:true},
   collections:[users,destinations,media,files,tours],globals:[site],
   graphQL:{disable:true},typescript:{autoGenerate:false}

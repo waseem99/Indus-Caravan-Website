@@ -2,9 +2,9 @@
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.users_sessions": {
+    "indus_cms_preview.users_sessions": {
       "name": "users_sessions",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "_order": {
           "name": "_order",
@@ -74,6 +74,7 @@
           "name": "users_sessions_parent_id_fk",
           "tableFrom": "users_sessions",
           "tableTo": "users",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -90,9 +91,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.users": {
+    "indus_cms_preview.users": {
       "name": "users",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -103,7 +104,7 @@
         "role": {
           "name": "role",
           "type": "enum_users_role",
-          "typeSchema": "public",
+          "typeSchema": "indus_cms_preview",
           "primaryKey": false,
           "notNull": true,
           "default": "'editor'"
@@ -226,9 +227,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.destinations": {
+    "indus_cms_preview.destinations": {
       "name": "destinations",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -271,7 +272,7 @@
         "_status": {
           "name": "_status",
           "type": "enum_destinations_status",
-          "typeSchema": "public",
+          "typeSchema": "indus_cms_preview",
           "primaryKey": false,
           "notNull": false,
           "default": "'draft'"
@@ -344,6 +345,7 @@
           "name": "destinations_cover_id_media_id_fk",
           "tableFrom": "destinations",
           "tableTo": "media",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "cover_id"
           ],
@@ -360,9 +362,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._destinations_v": {
+    "indus_cms_preview._destinations_v": {
       "name": "_destinations_v",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -409,7 +411,7 @@
         "version__status": {
           "name": "version__status",
           "type": "enum__destinations_v_version_status",
-          "typeSchema": "public",
+          "typeSchema": "indus_cms_preview",
           "primaryKey": false,
           "notNull": false,
           "default": "'draft'"
@@ -562,6 +564,7 @@
           "name": "_destinations_v_parent_id_destinations_id_fk",
           "tableFrom": "_destinations_v",
           "tableTo": "destinations",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -575,6 +578,7 @@
           "name": "_destinations_v_version_cover_id_media_id_fk",
           "tableFrom": "_destinations_v",
           "tableTo": "media",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "version_cover_id"
           ],
@@ -591,9 +595,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.media": {
+    "indus_cms_preview.media": {
       "name": "media",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -736,9 +740,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.image_data": {
+    "indus_cms_preview.image_data": {
       "name": "image_data",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -827,9 +831,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.tours_areas": {
+    "indus_cms_preview.tours_areas": {
       "name": "tours_areas",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "order": {
           "name": "order",
@@ -846,7 +850,7 @@
         "value": {
           "name": "value",
           "type": "enum_tours_areas",
-          "typeSchema": "public",
+          "typeSchema": "indus_cms_preview",
           "primaryKey": false,
           "notNull": false
         },
@@ -894,6 +898,7 @@
           "name": "tours_areas_parent_fk",
           "tableFrom": "tours_areas",
           "tableTo": "tours",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -910,9 +915,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.tours_themes": {
+    "indus_cms_preview.tours_themes": {
       "name": "tours_themes",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "order": {
           "name": "order",
@@ -929,7 +934,7 @@
         "value": {
           "name": "value",
           "type": "enum_tours_themes",
-          "typeSchema": "public",
+          "typeSchema": "indus_cms_preview",
           "primaryKey": false,
           "notNull": false
         },
@@ -977,6 +982,7 @@
           "name": "tours_themes_parent_fk",
           "tableFrom": "tours_themes",
           "tableTo": "tours",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -993,9 +999,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.tours_itinerary": {
+    "indus_cms_preview.tours_itinerary": {
       "name": "tours_itinerary",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "_order": {
           "name": "_order",
@@ -1065,6 +1071,7 @@
           "name": "tours_itinerary_parent_id_fk",
           "tableFrom": "tours_itinerary",
           "tableTo": "tours",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -1081,9 +1088,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.tours": {
+    "indus_cms_preview.tours": {
       "name": "tours",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -1168,7 +1175,7 @@
         "_status": {
           "name": "_status",
           "type": "enum_tours_status",
-          "typeSchema": "public",
+          "typeSchema": "indus_cms_preview",
           "primaryKey": false,
           "notNull": false,
           "default": "'draft'"
@@ -1256,6 +1263,7 @@
           "name": "tours_cover_id_media_id_fk",
           "tableFrom": "tours",
           "tableTo": "media",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "cover_id"
           ],
@@ -1272,9 +1280,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.tours_rels": {
+    "indus_cms_preview.tours_rels": {
       "name": "tours_rels",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -1395,6 +1403,7 @@
           "name": "tours_rels_parent_fk",
           "tableFrom": "tours_rels",
           "tableTo": "tours",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -1408,6 +1417,7 @@
           "name": "tours_rels_destinations_fk",
           "tableFrom": "tours_rels",
           "tableTo": "destinations",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "destinations_id"
           ],
@@ -1421,6 +1431,7 @@
           "name": "tours_rels_media_fk",
           "tableFrom": "tours_rels",
           "tableTo": "media",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "media_id"
           ],
@@ -1437,9 +1448,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._tours_v_version_areas": {
+    "indus_cms_preview._tours_v_version_areas": {
       "name": "_tours_v_version_areas",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "order": {
           "name": "order",
@@ -1456,7 +1467,7 @@
         "value": {
           "name": "value",
           "type": "enum__tours_v_version_areas",
-          "typeSchema": "public",
+          "typeSchema": "indus_cms_preview",
           "primaryKey": false,
           "notNull": false
         },
@@ -1504,6 +1515,7 @@
           "name": "_tours_v_version_areas_parent_fk",
           "tableFrom": "_tours_v_version_areas",
           "tableTo": "_tours_v",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -1520,9 +1532,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._tours_v_version_themes": {
+    "indus_cms_preview._tours_v_version_themes": {
       "name": "_tours_v_version_themes",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "order": {
           "name": "order",
@@ -1539,7 +1551,7 @@
         "value": {
           "name": "value",
           "type": "enum__tours_v_version_themes",
-          "typeSchema": "public",
+          "typeSchema": "indus_cms_preview",
           "primaryKey": false,
           "notNull": false
         },
@@ -1587,6 +1599,7 @@
           "name": "_tours_v_version_themes_parent_fk",
           "tableFrom": "_tours_v_version_themes",
           "tableTo": "_tours_v",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -1603,9 +1616,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._tours_v_version_itinerary": {
+    "indus_cms_preview._tours_v_version_itinerary": {
       "name": "_tours_v_version_itinerary",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "_order": {
           "name": "_order",
@@ -1681,6 +1694,7 @@
           "name": "_tours_v_version_itinerary_parent_id_fk",
           "tableFrom": "_tours_v_version_itinerary",
           "tableTo": "_tours_v",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -1697,9 +1711,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._tours_v": {
+    "indus_cms_preview._tours_v": {
       "name": "_tours_v",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -1788,7 +1802,7 @@
         "version__status": {
           "name": "version__status",
           "type": "enum__tours_v_version_status",
-          "typeSchema": "public",
+          "typeSchema": "indus_cms_preview",
           "primaryKey": false,
           "notNull": false,
           "default": "'draft'"
@@ -1956,6 +1970,7 @@
           "name": "_tours_v_parent_id_tours_id_fk",
           "tableFrom": "_tours_v",
           "tableTo": "tours",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -1969,6 +1984,7 @@
           "name": "_tours_v_version_cover_id_media_id_fk",
           "tableFrom": "_tours_v",
           "tableTo": "media",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "version_cover_id"
           ],
@@ -1985,9 +2001,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._tours_v_rels": {
+    "indus_cms_preview._tours_v_rels": {
       "name": "_tours_v_rels",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -2108,6 +2124,7 @@
           "name": "_tours_v_rels_parent_fk",
           "tableFrom": "_tours_v_rels",
           "tableTo": "_tours_v",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -2121,6 +2138,7 @@
           "name": "_tours_v_rels_destinations_fk",
           "tableFrom": "_tours_v_rels",
           "tableTo": "destinations",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "destinations_id"
           ],
@@ -2134,6 +2152,7 @@
           "name": "_tours_v_rels_media_fk",
           "tableFrom": "_tours_v_rels",
           "tableTo": "media",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "media_id"
           ],
@@ -2150,9 +2169,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_kv": {
+    "indus_cms_preview.payload_kv": {
       "name": "payload_kv",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -2197,9 +2216,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_locked_documents": {
+    "indus_cms_preview.payload_locked_documents": {
       "name": "payload_locked_documents",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -2282,9 +2301,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_locked_documents_rels": {
+    "indus_cms_preview.payload_locked_documents_rels": {
       "name": "payload_locked_documents_rels",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -2468,6 +2487,7 @@
           "name": "payload_locked_documents_rels_parent_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "payload_locked_documents",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -2481,6 +2501,7 @@
           "name": "payload_locked_documents_rels_users_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "users",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "users_id"
           ],
@@ -2494,6 +2515,7 @@
           "name": "payload_locked_documents_rels_destinations_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "destinations",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "destinations_id"
           ],
@@ -2507,6 +2529,7 @@
           "name": "payload_locked_documents_rels_media_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "media",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "media_id"
           ],
@@ -2520,6 +2543,7 @@
           "name": "payload_locked_documents_rels_image_data_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "image_data",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "image_data_id"
           ],
@@ -2533,6 +2557,7 @@
           "name": "payload_locked_documents_rels_tours_fk",
           "tableFrom": "payload_locked_documents_rels",
           "tableTo": "tours",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "tours_id"
           ],
@@ -2549,9 +2574,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_preferences": {
+    "indus_cms_preview.payload_preferences": {
       "name": "payload_preferences",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -2640,9 +2665,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_preferences_rels": {
+    "indus_cms_preview.payload_preferences_rels": {
       "name": "payload_preferences_rels",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -2742,6 +2767,7 @@
           "name": "payload_preferences_rels_parent_fk",
           "tableFrom": "payload_preferences_rels",
           "tableTo": "payload_preferences",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -2755,6 +2781,7 @@
           "name": "payload_preferences_rels_users_fk",
           "tableFrom": "payload_preferences_rels",
           "tableTo": "users",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "users_id"
           ],
@@ -2771,9 +2798,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_migrations": {
+    "indus_cms_preview.payload_migrations": {
       "name": "payload_migrations",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -2847,9 +2874,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.homepage": {
+    "indus_cms_preview.homepage": {
       "name": "homepage",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -2910,6 +2937,7 @@
           "name": "homepage_hero_id_media_id_fk",
           "tableFrom": "homepage",
           "tableTo": "media",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "hero_id"
           ],
@@ -2926,9 +2954,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.homepage_rels": {
+    "indus_cms_preview.homepage_rels": {
       "name": "homepage_rels",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -3028,6 +3056,7 @@
           "name": "homepage_rels_parent_fk",
           "tableFrom": "homepage_rels",
           "tableTo": "homepage",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -3041,6 +3070,7 @@
           "name": "homepage_rels_tours_fk",
           "tableFrom": "homepage_rels",
           "tableTo": "tours",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "tours_id"
           ],
@@ -3057,9 +3087,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._homepage_v": {
+    "indus_cms_preview._homepage_v": {
       "name": "_homepage_v",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -3164,6 +3194,7 @@
           "name": "_homepage_v_version_hero_id_media_id_fk",
           "tableFrom": "_homepage_v",
           "tableTo": "media",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "version_hero_id"
           ],
@@ -3180,9 +3211,9 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._homepage_v_rels": {
+    "indus_cms_preview._homepage_v_rels": {
       "name": "_homepage_v_rels",
-      "schema": "",
+      "schema": "indus_cms_preview",
       "columns": {
         "id": {
           "name": "id",
@@ -3282,6 +3313,7 @@
           "name": "_homepage_v_rels_parent_fk",
           "tableFrom": "_homepage_v_rels",
           "tableTo": "_homepage_v",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "parent_id"
           ],
@@ -3295,6 +3327,7 @@
           "name": "_homepage_v_rels_tours_fk",
           "tableFrom": "_homepage_v_rels",
           "tableTo": "tours",
+          "schemaTo": "indus_cms_preview",
           "columnsFrom": [
             "tours_id"
           ],
@@ -3313,33 +3346,33 @@
     }
   },
   "enums": {
-    "public.enum_users_role": {
+    "indus_cms_preview.enum_users_role": {
       "name": "enum_users_role",
-      "schema": "public",
+      "schema": "indus_cms_preview",
       "values": [
         "admin",
         "editor"
       ]
     },
-    "public.enum_destinations_status": {
+    "indus_cms_preview.enum_destinations_status": {
       "name": "enum_destinations_status",
-      "schema": "public",
+      "schema": "indus_cms_preview",
       "values": [
         "draft",
         "published"
       ]
     },
-    "public.enum__destinations_v_version_status": {
+    "indus_cms_preview.enum__destinations_v_version_status": {
       "name": "enum__destinations_v_version_status",
-      "schema": "public",
+      "schema": "indus_cms_preview",
       "values": [
         "draft",
         "published"
       ]
     },
-    "public.enum_tours_areas": {
+    "indus_cms_preview.enum_tours_areas": {
       "name": "enum_tours_areas",
-      "schema": "public",
+      "schema": "indus_cms_preview",
       "values": [
         "northern",
         "hindukush",
@@ -3347,9 +3380,9 @@
         "southern"
       ]
     },
-    "public.enum_tours_themes": {
+    "indus_cms_preview.enum_tours_themes": {
       "name": "enum_tours_themes",
-      "schema": "public",
+      "schema": "indus_cms_preview",
       "values": [
         "daytrip",
         "photogenic",
@@ -3360,17 +3393,17 @@
         "heritage"
       ]
     },
-    "public.enum_tours_status": {
+    "indus_cms_preview.enum_tours_status": {
       "name": "enum_tours_status",
-      "schema": "public",
+      "schema": "indus_cms_preview",
       "values": [
         "draft",
         "published"
       ]
     },
-    "public.enum__tours_v_version_areas": {
+    "indus_cms_preview.enum__tours_v_version_areas": {
       "name": "enum__tours_v_version_areas",
-      "schema": "public",
+      "schema": "indus_cms_preview",
       "values": [
         "northern",
         "hindukush",
@@ -3378,9 +3411,9 @@
         "southern"
       ]
     },
-    "public.enum__tours_v_version_themes": {
+    "indus_cms_preview.enum__tours_v_version_themes": {
       "name": "enum__tours_v_version_themes",
-      "schema": "public",
+      "schema": "indus_cms_preview",
       "values": [
         "daytrip",
         "photogenic",
@@ -3391,16 +3424,18 @@
         "heritage"
       ]
     },
-    "public.enum__tours_v_version_status": {
+    "indus_cms_preview.enum__tours_v_version_status": {
       "name": "enum__tours_v_version_status",
-      "schema": "public",
+      "schema": "indus_cms_preview",
       "values": [
         "draft",
         "published"
       ]
     }
   },
-  "schemas": {},
+  "schemas": {
+    "indus_cms_preview": "indus_cms_preview"
+  },
   "sequences": {},
   "roles": {},
   "policies": {},
@@ -3410,6 +3445,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "c368516b-fb43-494c-9fd4-9ee2b7398644",
+  "id": "2e660353-3271-4152-9dfa-0bac7090710a",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
