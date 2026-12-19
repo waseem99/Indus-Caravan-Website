@@ -1,0 +1,51 @@
+name: CMS staging checks
+on:
+  push:
+    branches: [feature/payload-cms]
+    paths: ['cms/**', '.github/workflows/cms.yml']
+  pull_request:
+    paths: ['cms/**', '.github/workflows/cms.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: indus_stage
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d indus_stage"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: cms
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/indus_stage
+      NEXT_TELEMETRY_DISABLED: '1'
+      PAYLOAD_DISABLE_TELEMETRY: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - run: echo "PAYLOAD_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run payload -- migrate
+      - run: npm test
+      - run: npm run build
+      - name: Start and check the admin and API
+        run: |
+          npm start -- -H 127.0.0.1 -p 3155 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:3155/health | grep ready
+          curl -fsSL http://127.0.0.1:3155/admin > /dev/null
+          curl -fsS http://127.0.0.1:3155/api/tours | grep totalDocs
