@@ -34,7 +34,7 @@ python tools/snapshot.py "$work/site"
 python tools/catalog.py "$work/site" tools/filters.json source.b64
 ```
 
-Review the bundle before use. This extracts the English listing, itinerary groups, tour covers and slider images, summaries, available metadata and homepage recommendations. It excludes departure and cancellation terms. Confirm the conflicting year on tour17 before publication. Destinations are linked labels, not researched guide pages.
+Review the bundle before use. This extracts the English listing, itinerary groups, tour covers and slider images, summaries, available metadata and homepage recommendations. It excludes departure and cancellation terms. The staging draft uses the tour17 header year 2027 for the departure. Recheck availability before publishing. Destinations are linked labels, not researched guide pages.
 
 Use only the already migrated, dedicated Preview with protection enabled, no active editors, a backup and no published tours. Supply source.b64 privately to a single staging build, outside public/. The one-time build command is `node tools/import.mjs && node preview.mjs && node tools/verify.mjs`. Routine builds use `node preview.mjs` without the bundle. Never add the import to the normal build or CI. Local rehearsals can set MOCK_IMAGES=1 on a disposable loopback database. Never use mocked media on staging.
 

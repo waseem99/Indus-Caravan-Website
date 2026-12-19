@@ -46,8 +46,10 @@ for a in listing.xpath('//div[@class="post-module"]/a'):
     assert len(days)==len(d.find_class('dest')) and all(x['description'] for x in days),slug
     areas=[k for k in ['northern','central','southern','hindukush'] if path in filters[k]]
     themes=[k for k in ['bird','horse','daytrip','photogenic','trekking','wildlife','heritage'] if path in filters[k]]
-    season=get(d,'season')
-    if slug=='tour17':season='May 11–18 · confirm year before publishing (2026 and 2027 both listed)'
+    season=get(d,'season') or get(d,'fixed')
+    if slug=='tour17' and '2027' in season and any('8 Days May 11 – 18, 2026' in v for v in info):
+        season='May 11–18, 2027'
+        info=[v.replace('8 Days May 11 – 18, 2026','8 Days May 11 – 18, 2027') for v in info]
     srcs=images(d,path,title)
     assert season and srcs and days and title and get(d,'days'),slug
     summary=text(d.find_class('summary')[0])
