@@ -1,0 +1,21 @@
+name: Delivery checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check repository hygiene
+        run: |
+          git show --check --format= HEAD
+          if git ls-files | grep -Eq '(^|/)(\.env($|\.)|backups/|private/)|\.(pem|key|sql|zip)$'; then
+            echo "Remove local-only files from the change."
+            exit 1
+          fi
+      - run: git ls-files -z '*.php' | xargs -0 -r -n1 php -l
+      - run: git ls-files -z '*.js' | xargs -0 -r -n1 node --check
