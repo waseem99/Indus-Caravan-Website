@@ -1,3 +1,4 @@
+import {review} from '../../../editorial.mjs'
 import {getPayload} from 'payload'
 import config from '../../../payload.config.mjs'
 import {submit,csv} from '../../../leads.mjs'
@@ -14,15 +15,17 @@ export async function POST(req,ctx){
 }
 export async function GET(req,ctx){
  const app=await getPayload({config}), path=await endpoint(ctx), q=new URL(req.url).searchParams
- const {user}=await app.auth({headers:req.headers})
+ const {user}=['report','enquiries.csv'].includes(path)?await app.auth({headers:req.headers}):{}
  const staff=['admin','editor'].includes(user?.role)
  if(path==='enquiries.csv')return user?.role==='admin'?csv(app,user):deny()
  if(path==='report'){
   if(!staff)return deny()
   const docs=(await app.find({collection:'tours',draft:true,depth:0,pagination:false})).docs
-  const missingFields=docs.map(d=>({route:d.route,fields:['seoDescription','areas','themes','cover','summary','itinerary','duration','season'].filter(k=>Array.isArray(d[k])?!d[k].length:!d[k]),review:d.season?.includes('confirm year')})).filter(r=>r.fields.length||r.review)
+  const checked=review(docs)
+  const missingFields=checked.filter(r=>r.fields.length||r.flags.length).map(r=>({route:r.route,fields:r.fields,review:!!r.flags.length}))
   const media=await app.db.pool.query('SELECT count(*)::int AS total, count(i.media_i_d)::int AS stored, count(i.object_key)::int AS external FROM indus_cms_preview.media m LEFT JOIN indus_cms_preview.image_data i ON i.media_i_d=m.id')
-  return json({tours:docs.length,media:media.rows[0],missingFields})
+  const issues=checked.filter(r=>r.flags.length)
+  return json({tours:docs.length,media:media.rows[0],missingFields,issues})
  }
  if(path==='redirect'){
   const rule=(await app.find({collection:'redirects',limit:1,where:{source:{equals:q.get('path')||'/'}}})).docs[0]
@@ -36,7 +39,8 @@ export async function GET(req,ctx){
   return json({page,total:result.totalDocs,items:result.docs.map(({title,route,duration,season,cover,areas,themes})=>({title,route,duration,season,cover,areas,themes}))})
  }
  if(path==='trip'||path==='photo'){
-  const trip=(await app.find({collection:'tours',where:{route:{equals:q.get('route')||''}},depth:0,limit:1,overrideAccess:false})).docs[0]
+  const select=path==='photo'?{cover:true,gallery:true,socialImage:true}:undefined
+  const trip=(await app.find({collection:'tours',select,where:{route:{equals:q.get('route')||''}},depth:0,limit:1,overrideAccess:false})).docs[0]
   if(!trip)return missing()
   if(path==='trip')return json({tour:trip,structuredData:{'@context':'https://schema.org','@type':'TouristTrip',name:trip.title,description:trip.summary,itinerary:{'@type':'ItemList',itemListElement:trip.itinerary.map((row,i)=>({'@type':'ListItem',position:i+1,name:row.period,description:row.description}))}}})
   const id=Number(q.get('id')),width=Number(q.get('width')||960)
