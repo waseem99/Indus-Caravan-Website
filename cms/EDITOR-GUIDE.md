@@ -35,3 +35,11 @@ Keep noindex and the existing staging guards. Existing sitemap and robots routes
 4. Check region, interest, season and duration in Tours. Filters use the actual CMS labels. Open the itinerary, check inclusions and photos, then return to confirm the filters. Saved journeys last until reload.
 5. The draft view disables submission. In /journeys, submit only synthetic test data using an @example.invalid address. Check Enquiries for the selected route, visitor type and simulated delivery. No external email is sent.
 6. Review the published-only list in /journeys. An empty list is expected before approvals. Keep imported tours in draft until authorised. The root address continues to open the admin interface.
+
+## Tour links and quality checks
+
+- Keep the original route in Payload, including its final slash. A published route such as /tour/trek05/ resolves to its direct trip page. The sitemap uses the final address without a trailing slash. Drafts stay outside the sitemap and return 404 at their direct address.
+- Search by destination or use the links in the itinerary. The published catalogue uses published destination names when available, otherwise the original route map. Editors can preview draft names separately.
+- Review /service/report while signed in. Check incomplete days, duplicate search descriptions, missing destinations and conflicting canonical URLs against approved material before editing.
+- A retired numbered tour URL may redirect to a published tour via Redirects. Verify with a temporary 302 before choosing 301. Active and draft routes take priority. No redirects were created on staging for this release.
+- Test with fictional data. Open Enquiries, review the journey and campaign, assign an owner and update the status. No live mail is sent.

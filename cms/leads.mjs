@@ -15,7 +15,7 @@ export async function submit(app,req){
  if(!b||b.website||!short(b.requestKey,64)||!/^[a-z0-9-]{24,64}$/i.test(b.requestKey))return failure(400,'Invalid submission')
  const fields=[]
  for(const f of ['name','country','dates'])if(!short(b[f]))fields.push(f)
- if(!short(b.email,254)||!/^\S+@[^@\s]+\.[^@\s]+$/.test(b.email)||b.email.split('@').length!==2)fields.push('email')
+ if(!short(b.email,254)||!/^\S+@example\.invalid$/i.test(b.email)||b.email.split('@').length!==2)fields.push('email')
  if(!['traveller','agent'].includes(b.visitor))fields.push('visitor')
  if(!Number.isInteger(b.groupSize)||b.groupSize<1||b.groupSize>500)fields.push('groupSize')
  if(typeof b.message!=='string'||!b.message.trim()||b.message.length>3000)fields.push('message')

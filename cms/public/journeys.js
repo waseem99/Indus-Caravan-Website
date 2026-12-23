@@ -21,14 +21,17 @@ const url=t=>'tour/'+t.id
 const img=(t,id=t?.cover,width=480,hero=false)=>{
  if(!id)return '<div class="art">'+mountain+'</div>'
  const path=draft||!t?'/journeys?image='+Number(id):'/service/photo?route='+encodeURIComponent(t.route)+'&id='+Number(id)
- return `<img alt="" loading="${hero?'eager':'lazy'}" src="${esc(path)}&amp;width=${width}">`
+ const sizes=hero?'100vw':'(max-width: 680px) 90vw, 33vw'
+ const set=(hero?[480,960,1440]:[480,960]).map(w=>esc(path)+'&amp;width='+w+' '+w+'w').join(', ')
+ return `<img alt="" decoding="async" sizes="${sizes}" srcset="${set}" loading="${hero?'eager':'lazy'}" src="${esc(path)}&amp;width=${width}">`
 }
 const header=over=>`<header class="${over?'over':''}">${brand}<button id="menu" class="menu" aria-controls="nav" aria-expanded="false">Menu</button><nav id="nav">${link('home','Home','')}${link('tours','Pakistan tours','')}${link('saved','Saved ('+saved.size+')','saved')}${link('contact','Plan a trip')}</nav></header>`
 const footer=()=>`<footer>${brand}<a href="/admin">CMS</a><span>${draft?'Editor preview · Includes drafts':'Protected preview · Published tours'}</span>${staff?`<a href="/journeys${draft?'':'?draft=1'}">${draft?'Published view':'Preview drafts'}</a>`:''}</footer>`
 const clean=()=>Object.keys(state).forEach(k=>state[k]='')
-const results=()=>tours.filter(t=>Object.keys(attrs).every(k=>!state[k]||tags(t,k).includes(state[k]))&&[t.title,t.summary,t.season,t.duration,t.difficulty,...[...tags(t,'areas'),...tags(t,'themes')].map(x=>words[x]||x)].join(' ').toLowerCase().includes(state.search.trim().toLowerCase()))
+const results=()=>tours.filter(t=>Object.keys(attrs).every(k=>!state[k]||tags(t,k).includes(state[k]))&&[t.title,t.summary,t.season,t.duration,t.difficulty,...[...tags(t,'areas'),...tags(t,'themes'),...tags(t,'places')].map(x=>words[x]||x)].join(' ').toLowerCase().includes(state.search.trim().toLowerCase()))
 const count=()=>results().length+' '+(results().length===1?'journey':'journeys')
 const filter=home=>`<form id="filters" class="pick ${home?'landing':''}">${Object.entries(attrs).map(([k,[label,any]])=>`<label>${label}<select name="${k}"><option value="">${any}</option>${options(k)}</select></label>`).join('')}${home?'<button class="cta" id="matches">View '+count()+'</button>':'<button type="button" id="clear">Clear filters</button>'}</form>`
+const places=t=>tags(t,'places').map(v=>link('place/'+encodeURIComponent(v),v,'link')).join(' · ')
 const save=t=>`<button class="bookmark" data-save="${t.id}" aria-label="Save ${esc(t.title)}" aria-pressed="${saved.has(t.id)}"><svg width="18" height="21" viewBox="0 0 18 21" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 2H16V19L9 14L2 19Z"/></svg></button>`
 const cards=list=>list.map(t=>`<div class="choice"><a class="card" href="#${url(t)}">${img(t)}<small>${esc(tags(t,'themes').map(k=>words[k]||k).join(' · '))}</small><h3>${esc(t.title)}</h3><p>${esc(t.duration)} · ${esc(t.season)}</p><div class="edge">View itinerary →</div></a>${save(t)}</div>`).join('')||'<p>No matches. Clear the filters to see every journey.</p>'
 function hero(){
@@ -48,7 +51,8 @@ function home(){
  <section class="duo"><div><h2>Plan your trip</h2>${link('contact','Personalised enquiry')} ${link('agent','Travel agent enquiry','link')}</div><div>${data.faqs.map(r=>`<details><summary>${esc(r.question)}</summary><p>${esc(r.answer)}</p></details>`).join('')}</div></section>`
 }
 function detail(t){
- return `<a class="back" href="#tours">← Back to journeys</a><section class="split"><div>${img(t,t.cover,960,true)}</div><article><small>${esc([t.duration,t.season,t.difficulty].filter(Boolean).join(' · '))}</small><h1>${esc(t.title)}</h1><p>${esc(t.summary)}</p>${link('contact/'+t.id,'Plan this trip')}${save(t)}</article></section>
+ return `<a class="back" href="#tours">← Back to journeys</a><section class="split"><div>${img(t,t.cover,960,true)}</div><article><small>${esc([t.duration,t.season,t.difficulty].filter(Boolean).join(' · '))}</small><h1>${esc(t.title)}</h1><p>${esc(t.summary)}</p><p>${places(t)}</p>${link('contact/'+t.id,'Plan this trip')}${save(t)}</article></section>
+ ${draft?'':'<a class="back" href="'+esc(t.route.replace(/\/$/,''))+'">Open direct trip page →</a>'}
  <section class="reading"><h2>Itinerary</h2>${(t.itinerary||[]).map((r,i)=>`<details ${i?'':'open'}><summary>${esc(r.period)}</summary><p>${esc(r.description)}</p></details>`).join('')}
  ${t.inclusions?'<h2>Included</h2><p>'+esc(t.inclusions)+'</p>':''}${link('contact/'+t.id,'Enquire about this journey')}</section><section class="grid gallery">${(t.gallery||[]).filter(id=>id!==t.cover).map(id=>img(t,id,960)).join('')}</section>`
 }
@@ -77,7 +81,9 @@ function wire(){
  }
  if($('clear'))$('clear').onclick=()=>{clean();render()}
  if(!$('lead')||draft)return
- const requestKey=crypto.randomUUID()
+ let requestKey=crypto.randomUUID()
+ // Retrying the same request keeps the key. A corrected enquiry has its own identity.
+ let previous=null
  $('lead').onsubmit=async e=>{
   e.preventDefault()
   const f=e.currentTarget,b=f.querySelector('button'),status=f.querySelector('[role=status]')
@@ -89,10 +95,14 @@ function wire(){
   for(const [key,value] of new URLSearchParams(location.search)){
    if(/^utm_(source|medium|campaign|content|term)$/.test(key)&&/^[\w .-]{1,120}$/.test(value))campaign[key]=value
   }
+  const signature=JSON.stringify(body)
+  if(previous!==null&&previous!==signature)requestKey=crypto.randomUUID()
+  previous=signature
   b.disabled=true;status.textContent='Saving…'
   try{
    const res=await fetch('/service/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,groupSize:Number(body.groupSize),requestKey,campaign,referrer:'/journeys'})})
    if(res.status===429){status.textContent='Too many attempts. Retry in ten minutes.';return}
+   if(res.status===422){status.textContent='Check your details and confirm the journey is still available.';return}
    const result=await res.json()
    if(!res.ok||!result.accepted)throw Error()
    f.replaceChildren(status)
@@ -103,7 +113,13 @@ function wire(){
 }
 async function render(){
  const version=++revision
- const [page,id]=location.hash.slice(1).split('/')
+ let [page,id]=location.hash.slice(1).split('/')
+ if(page==='place'){
+  clean()
+  try{state.search=decodeURIComponent(id||'')}catch{state.search=''}
+  page='tours'
+  history.replaceState(null,'','#tours')
+ }
  const landing=!page||page==='home'
  let html
  if(landing){clean();html=home()}
@@ -118,7 +134,8 @@ async function render(){
   try{
    const res=await fetch('/journeys?'+new URLSearchParams({trip:t.route,draft:draft?'1':'0'}))
    if(!res.ok)throw Error()
-   html=detail(await res.json())
+   const trip=await res.json()
+   html=detail(trip)
   }catch{html='<section><h1>Journey unavailable</h1>'+link('tours','Back to journeys')+'</section>'}
  }
  if(version!==revision)return

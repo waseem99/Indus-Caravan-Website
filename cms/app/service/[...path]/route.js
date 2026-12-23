@@ -20,9 +20,25 @@ export async function GET(req,ctx){
  if(path==='report'){
   if(!staff)return deny()
   const docs=(await app.find({collection:'tours',draft:true,depth:0,pagination:false})).docs
-  const missingFields=docs.map(d=>({route:d.route,fields:['seoDescription','areas','themes','cover','summary','itinerary','duration','season'].filter(k=>Array.isArray(d[k])?!d[k].length:!d[k]),review:d.season?.includes('confirm year')})).filter(r=>r.fields.length||r.review)
+  const missingFields=docs.map(d=>({route:d.route,fields:['title','seoTitle','seoDescription','destinations','areas','themes','cover','summary','itinerary','duration','season'].filter(k=>Array.isArray(d[k])?!d[k].length:!d[k]),review:d.season?.includes('confirm year')})).filter(r=>r.fields.length||r.review)
   const media=await app.db.pool.query('SELECT count(*)::int AS total, count(i.media_i_d)::int AS stored, count(i.object_key)::int AS external FROM indus_cms_preview.media m LEFT JOIN indus_cms_preview.image_data i ON i.media_i_d=m.id')
-  return json({tours:docs.length,media:media.rows[0],missingFields})
+  const issues=[]
+  const seen=new Map()
+  for(const t of docs){
+   const flags=[]
+   if(!/^\/tour\/(tour|trek)\d+\/$/.test(t.route))flags.push('invalid route')
+   if(t.canonical&&t.canonical.replace(/\/$/,'')!==t.route?.replace(/\/$/,''))flags.push('canonical differs from original route')
+   if(t.itinerary?.some(r=>!r.description?.trim()||!r.period?.trim()))flags.push('incomplete itinerary')
+   for(const key of ['seoTitle','seoDescription']){
+    const v=t[key]?.trim().toLowerCase()
+    if(!v)continue
+    const other=seen.get(key+':'+v)
+    if(other)flags.push('same '+key+' as '+other)
+    else seen.set(key+':'+v,t.route)
+   }
+   if(flags.length)issues.push({route:t.route,flags})
+  }
+  return json({tours:docs.length,media:media.rows[0],missingFields,issues})
  }
  if(path==='redirect'){
   const rule=(await app.find({collection:'redirects',limit:1,where:{source:{equals:q.get('path')||'/'}}})).docs[0]

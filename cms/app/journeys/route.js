@@ -1,3 +1,4 @@
+import {attachPlaces} from '../../routes.mjs'
 import {getPayload} from 'payload'
 import sharp from 'sharp'
 import config from '../../payload.config.mjs'
@@ -32,19 +33,20 @@ export async function GET(req){
  }
  const access={overrideAccess:false,depth:0,user:draft?user:null,draft}
  const where=draft?{}:{_status:{equals:'published'}}
- const common='title route cover duration season areas themes difficulty summary'
+ const common='title route cover duration season areas themes difficulty destinations summary'
  if(q.has('trip')){
   const route=q.get('trip')
   if(!/^\/tour\/(tour|trek)\d+\/$/.test(route))return reject(404)
   const {docs}=await app.find({...access,collection:'tours',where:{...where,route:{equals:route}},limit:1,
    select:fields(common+' gallery inclusions itinerary')})
-  return docs.length?Response.json(docs[0],{headers}):reject(404)
+  return docs.length?Response.json((await attachPlaces(app,docs,access))[0],{headers}):reject(404)
  }
  const {docs}=await app.find({...access,collection:'tours',where,pagination:false,sort:'title',select:fields(common)})
  // Globals are staff-only. No privileged fallback and no raw global in the response.
  const home=staff?await app.findGlobal({slug:'homepage',user,depth:0,overrideAccess:false}):{}
  const site=staff?await app.findGlobal({slug:'website',user,depth:0,overrideAccess:false,draft}):{}
- const data={draft,staff,tours:docs.filter(t=>/^\/tour\/(tour|trek)\d+\/$/.test(t.route)),
+ const rows=await attachPlaces(app,docs,access)
+ const data={draft,staff,tours:rows.filter(t=>/^\/tour\/(tour|trek)\d+\/$/.test(t.route)),
   headline:home.headline,intro:home.intro,hero:home.hero,featured:home.featuredTours||[],
   overview:site.overview,credentials:site.credentials,
   faqs:(site.faqs||[]).map(({question,answer})=>({question,answer})),
