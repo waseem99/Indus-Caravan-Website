@@ -1,0 +1,28 @@
+# Islamabad editor practice | Private preview
+
+Use named accounts. Keep real enquiries, visitor data and private photos out of practice.
+The root opens the admin area. **/explore?sample=1** is a separate demonstration.
+Its six illustrative journeys do not come from the database. Its form cannot create a lead.
+
+## Prepare a tour
+
+1. In Tours, open the existing record by its original route. Do not change the route to rename a tour. Check duration, season, region and interest against the approved source. Leave unknown classifications for review.
+2. In Media, select an approved image or upload a credited JPEG, PNG or WebP under 2 MiB. Describe what is visible in the alt field. Set a cover, then add gallery images in viewing order. Do not delete shared files.
+3. Enter a short summary, then one itinerary row per day or consecutive group of days. Keep the sequence and inclusions consistent with the source. Provide a unique search title and description. Save a draft. Check the version history before replacing earlier edits.
+4. Have the designated reviewer check dates, image rights and wording. Do not publish client material during practice. Use an approved published test fixture on an isolated local database for the following exercise.
+
+## Check the visitor experience
+
+Open **/explore**. Only published records appear. Search by title or season, combine a region and interest, then clear filters. Check a trip on a phone and a laptop. Verify the itinerary order, cover and additional images. Report any mismatch using the route and device, without personal details.
+
+## Process a test enquiry
+
+Use fictional details and guest@example.invalid. A successful test creates one CMS entry, with simulated delivery only. Check Enquiries for its route, campaign and group size. A timeout is not confirmation. Retry on the same form to retain its request key. If delivery failed, ask the administrator to investigate rather than submitting a fresh copy.
+
+Assign responsibility, record a short internal note and set the status to match actual progress. Use New for unreviewed, Contacted after a reply, Qualified after confirming fit, Converted for confirmed business, or Closed when no action remains. A WhatsApp tap is not an enquiry or a conversion. Only administrators export CSVs or manage accounts.
+
+## Developer checks
+
+Run `node --test explore.test.mjs` in cms. Use the disposable HTTP suite in README for database integration. Never run fixtures against hosted staging. Inspect window.previewEvents in a test browser. Only event names and tour paths appear. No tag vendor is connected. Expect generate_lead only for a new accepted CMS submission and sample_enquiry only for the sample form. Check refusal, consent and withdrawal before enabling any tracking vendor in future.
+
+Keep noindex and the existing staging guards. Existing sitemap and robots routes stay unchanged. Public routing, accessible image captions on final templates, final designs, email delivery, analytics activation and cutover require separate review.

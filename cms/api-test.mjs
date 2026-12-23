@@ -48,7 +48,23 @@ try{
   await request('tours?draft=true',editor,{title:'Example',route:'/tour/trek99/',cover:doc.id,_status:'draft'},201)
   assert.equal((await (await request('tours')).json()).totalDocs,0)
   console.log('PASS: health, admin, logins, roles, protected image round trip and draft privacy')
-  const lead={name:'QA',country:'PK',email:'qa@example.invalid',visitor:'traveller',dates:'Flexible',groupSize:1,message:'Test',requestKey:randomBytes(16).toString('hex')}
+  const tripPath='/explore?trip='+encodeURIComponent('/tour/trek99/')
+  assert.equal((await fetch(base+tripPath)).status,404)
+  assert.equal((await fetch(base+'/explore?sample=1')).status,200)
+  const list=await fetch(base+'/explore')
+  assert.match(list.headers.get('x-robots-tag'),/noindex/)
+  assert.doesNotMatch(await list.text(),/trek99/)
+  const published={title:'Test journey',route:'/tour/tour98/',cover:doc.id,duration:'1 day',season:'Spring',
+    itinerary:[{period:'Morning',description:'Walk'}],_status:'published'}
+  await request('tours',editor,published,201)
+  assert.match(await (await fetch(base+'/explore')).text(),/Test journey/)
+  const detail=await fetch(base+'/explore?trip='+encodeURIComponent(published.route))
+  assert.equal(detail.status,200)
+  assert.match(await detail.text(),/TouristTrip/)
+  const photo=await fetch(base+'/service/photo?route='+encodeURIComponent(published.route)+'&id='+doc.id+'&width=480')
+  assert.equal(photo.headers.get('content-type'),'image/webp')
+  console.log('PASS: Explore hides drafts and serves published journeys with linked photos')
+  const lead={tour:published.route,name:'QA',country:'PK',email:'qa@example.invalid',visitor:'traveller',dates:'Flexible',groupSize:1,message:'Test',requestKey:randomBytes(16).toString('hex')}
   const send=data=>fetch(base+'/service/enquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
   assert.equal((await send({...lead,groupSize:0})).status,422)
   const first=await send(lead)

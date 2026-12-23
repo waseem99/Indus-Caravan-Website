@@ -12,11 +12,11 @@ export const users = {
   fields:[{name:'role',type:'select',options:['admin','editor'],required:true,defaultValue:'editor'}],
 }
 export const tours = {
-  slug:'tours', admin:{useAsTitle:'title'}, versions:{drafts:true},
+  slug:'tours', admin:{useAsTitle:'title',defaultColumns:['title','route','_status','duration','season','updatedAt'],description:'Save as draft while checking dates, image rights and the itinerary. Only published records appear in Explore.'}, versions:{drafts:true},
   access:{read:published, create:staff, update:staff, delete:admin, readVersions:staff},
   fields:[
     {name:'title',type:'text',required:true},
-    {name:'route',type:'text',unique:true,required:true,
+    {name:'route',type:'text',admin:{description:'Preserve the original path, including the final slash. Example: /tour/trek05/'},unique:true,required:true,
       validate: value => /^\/tour\/(tour|trek)[0-9]+\/$/.test(value) || 'Use an existing tour URL path'},
     {name:'destinations',type:'relationship',relationTo:'destinations',hasMany:true},
     {name:'cover',type:'upload',relationTo:'media'},
@@ -27,7 +27,7 @@ export const tours = {
     {name:'difficulty',type:'text'},
     {name:'areas',type:'select',hasMany:true,options:['northern','hindukush','central','southern']},
     {name:'themes',type:'select',hasMany:true,options:['daytrip','photogenic','trekking','wildlife','bird','horse','heritage']},
-    {name:'itinerary',type:'array',required:true,minRows:1, fields:[
+    {name:'itinerary',admin:{description:'Add one row per day or grouped period in display order.'},type:'array',required:true,minRows:1, fields:[
       {name:'period',type:'text',required:true},{name:'description',type:'textarea',required:true}
     ]},
     {name:'inclusions',type:'textarea'},
