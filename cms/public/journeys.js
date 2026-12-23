@@ -5,6 +5,7 @@ const data=JSON.parse($('content').textContent)
 const {tours,draft,staff}=data
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const words={northern:'Northern Pakistan',central:'Central Pakistan',southern:'Southern Pakistan',hindukush:'Hindu Kush',photogenic:'Photography',trekking:'Trekking',heritage:'Heritage',daytrip:'Day trips',bird:'Birding',horse:'Horse riding',wildlife:'Wildlife'}
+const track=(event,path)=>{if(!draft)window.recordJourney?.(event,path)}
 const saved=new Set()
 const featured=data.featured.map(id=>tours.find(t=>t.id===id)).filter(Boolean)
 const priority=[...new Set([...featured,...tours])]
@@ -23,7 +24,7 @@ const img=(t,id=t?.cover,width=480,hero=false)=>{
  const path=draft||!t?'/journeys?image='+Number(id):'/service/photo?route='+encodeURIComponent(t.route)+'&id='+Number(id)
  const sizes=hero?'100vw':'(max-width: 680px) 90vw, 33vw'
  const set=(hero?[480,960,1440]:[480,960]).map(w=>esc(path)+'&amp;width='+w+' '+w+'w').join(', ')
- return `<img alt="" decoding="async" sizes="${sizes}" srcset="${set}" loading="${hero?'eager':'lazy'}" src="${esc(path)}&amp;width=${width}">`
+ return `<img alt="" decoding="async" fetchpriority="${hero?'high':'auto'}" sizes="${sizes}" srcset="${set}" loading="${hero?'eager':'lazy'}" src="${esc(path)}&amp;width=${width}">`
 }
 const header=over=>`<header class="${over?'over':''}">${brand}<button id="menu" class="menu" aria-controls="nav" aria-expanded="false">Menu</button><nav id="nav">${link('home','Home','')}${link('tours','Pakistan tours','')}${link('saved','Saved ('+saved.size+')','saved')}${link('contact','Plan a trip')}</nav></header>`
 const footer=()=>`<footer>${brand}<a href="/admin">CMS</a><span>${draft?'Editor preview · Includes drafts':'Protected preview · Published tours'}</span>${staff?`<a href="/journeys${draft?'':'?draft=1'}">${draft?'Published view':'Preview drafts'}</a>`:''}</footer>`
@@ -74,6 +75,7 @@ function wire(){
  if($('filters')){
   $('filters').oninput=e=>{
    state[e.target.name]=e.target.value
+   if(e.target.tagName==='SELECT')track('filter_journeys')
    if($('matches'))$('matches').textContent='View '+count()
    else{$('count').textContent=count();$('list').innerHTML=cards(results())}
   }
@@ -81,6 +83,8 @@ function wire(){
  }
  if($('clear'))$('clear').onclick=()=>{clean();render()}
  if(!$('lead')||draft)return
+ const form=$('lead')
+ form.addEventListener('input',()=>track('form_start',form.elements.tour.value||'/journeys'),{once:true})
  let requestKey=crypto.randomUUID()
  // Retrying the same request keeps the key. A corrected enquiry has its own identity.
  let previous=null
@@ -105,6 +109,7 @@ function wire(){
    if(res.status===422){status.textContent='Check your details and confirm the journey is still available.';return}
    const result=await res.json()
    if(!res.ok||!result.accepted)throw Error()
+   if(res.status===201&&!result.duplicate)track('generate_lead',body.tour||'/journeys')
    f.replaceChildren(status)
    status.textContent=(result.duplicate?'Already received.':'Test enquiry saved in the CMS.')+' No email sent.'
   }catch{status.textContent='Unable to confirm. Check your details and retry here.'}
@@ -121,7 +126,7 @@ async function render(){
   history.replaceState(null,'','#tours')
  }
  const landing=!page||page==='home'
- let html
+ let html,viewed
  if(landing){clean();html=home()}
  else if(page==='tours'){
   html=`<section class="catalog"><h1>Journeys in Pakistan</h1><input type="search" form="filters" name="search" aria-label="Search journeys" placeholder="Search journeys" value="${esc(state.search)}">${filter(false)}<div class="edge"><b id="count" aria-live="polite">${count()}</b>${link('saved','Compare saved trips','link')}</div><div class="grid" id="list">${cards(results())}</div></section>`
@@ -135,10 +140,13 @@ async function render(){
    const res=await fetch('/journeys?'+new URLSearchParams({trip:t.route,draft:draft?'1':'0'}))
    if(!res.ok)throw Error()
    const trip=await res.json()
-   html=detail(trip)
+   html=detail(trip);viewed=trip.route
   }catch{html='<section><h1>Journey unavailable</h1>'+link('tours','Back to journeys')+'</section>'}
  }
  if(version!==revision)return
+ track('page_view',viewed)
+ if(viewed)track('view_item',viewed)
+ if(page==='tours')track('view_item_list')
  $('app').innerHTML=header(landing)+html+footer()
  wire()
  if($('list'))document.querySelector('[name=search]').oninput=$('filters').oninput
@@ -148,6 +156,7 @@ async function render(){
 document.addEventListener('click',e=>{
  const el=e.target.closest('button,a')
  if(!el)return
+ if(el.hash?.startsWith('#contact')||el.hash==='#agent')track('select_enquiry',tours.find(t=>String(t.id)===el.hash.split('/')[1])?.route)
  if(el.id==='menu')el.setAttribute('aria-expanded',$('nav').classList.toggle('open'))
  if(el.dataset.turn){
   slide=(slide+slides.length+Number(el.dataset.turn))%slides.length
@@ -157,6 +166,7 @@ document.addEventListener('click',e=>{
  if(el.dataset.save){
   const id=Number(el.dataset.save)
   if(saved.has(id))saved.delete(id);else saved.add(id)
+  track(saved.has(id)?'add_to_wishlist':'remove_from_wishlist',tours.find(t=>t.id===id)?.route)
   el.setAttribute('aria-pressed',saved.has(id))
   document.querySelector('.saved').textContent='Saved ('+saved.size+')'
   if(location.hash==='#saved')render()

@@ -43,3 +43,9 @@ Keep noindex and the existing staging guards. Existing sitemap and robots routes
 - Review /service/report while signed in. Check incomplete days, duplicate search descriptions, missing destinations and conflicting canonical URLs against approved material before editing.
 - A retired numbered tour URL may redirect to a published tour via Redirects. Verify with a temporary 302 before choosing 301. Active and draft routes take priority. No redirects were created on staging for this release.
 - Test with fictional data. Open Enquiries, review the journey and campaign, assign an owner and update the status. No live mail is sent.
+
+## UAT and conversion checks
+
+Use synthetic details only. With a published tour selected, open its itinerary, bookmark it, then start an enquiry. The local previewEvents array shows page_view, view_item_list, filter_journeys, view_item, add_to_wishlist, remove_from_wishlist, select_enquiry, form_start and generate_lead as applicable. It resets at page load and holds at most 150 events. Drafts never report events. Only the event name and a controlled page path are recorded. No tracking vendor is connected.
+
+A successful new submission records generate_lead once. Do not include clicks, validation failures, duplicates or unavailable responses in conversions. Check that the simulated delivery and campaign fields appear in the editor's Enquiries list. Test staff-only /service/report after edits. Flags identify items to review, not authorised changes or confirmed departure dates.

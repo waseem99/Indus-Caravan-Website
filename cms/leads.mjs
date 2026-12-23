@@ -8,8 +8,18 @@ export async function submit(app,req){
  if(origin&&origin!==new URL(req.url).origin)return failure(403,"Origin")
  if(req.headers.get('content-type')?.split(';')[0]!=='application/json')return failure(415,'JSON required')
  if(Number(req.headers.get('content-length'))>16384)return failure(413,'Size')
- const raw=await req.text()
- if(Buffer.byteLength(raw)>16384)return failure(413,'Size')
+ const reader=req.body?.getReader()
+ if(!reader)return failure(400,'JSON')
+ const chunks=[]
+ let size=0
+ while(true){
+  const {done,value}=await reader.read()
+  if(done)break
+  size+=value.byteLength
+  if(size>16384){await reader.cancel();return failure(413,'Size')}
+  chunks.push(value)
+ }
+ const raw=Buffer.concat(chunks).toString('utf8')
  let b
  try{b=JSON.parse(raw)}catch{return failure(400,'JSON')}
  if(!b||b.website||!short(b.requestKey,64)||!/^[a-z0-9-]{24,64}$/i.test(b.requestKey))return failure(400,'Invalid submission')

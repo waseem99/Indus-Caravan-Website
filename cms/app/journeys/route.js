@@ -18,7 +18,7 @@ export async function GET(req){
  const app=await getPayload({config})
  const q=new URL(req.url).searchParams
  const draft=q.get('draft')==='1'
- const {user}=await app.auth({headers:req.headers})
+ const {user}=draft||q.has('image')||!q.has('trip')?await app.auth({headers:req.headers}):{}
  const staff=['admin','editor'].includes(user?.role)
  if((draft||q.has('image'))&&!staff)return reject(403)
  if(q.has('image')){
@@ -54,6 +54,6 @@ export async function GET(req){
  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1"><title>Indus Caravan | Explore Pakistan</title>
  <link rel="stylesheet" href="/journeys.css"></head><body class="A"><main id="app"><noscript>Enable JavaScript to explore Pakistan.</noscript></main>
- <script type="application/json" id="content">${safe(data)}</script><script src="/journeys.js" defer></script></body></html>`,
+ <script type="application/json" id="content">${safe(data)}</script><script src="/events.js" defer></script><script src="/journeys.js" defer></script></body></html>`,
  {headers:{...headers,'Content-Type':'text/html; charset=utf-8'}})
 }

@@ -27,10 +27,10 @@ export async function GET(req,ctx){
  }
  const [t]=await attachPlaces(app,[doc],active)
  const base='/journeys'+esc(suffix)
- const photo=(id,width,lazy)=>'<img alt="" loading="'+(lazy?'lazy':'eager')+'" src="/service/photo?route='+encodeURIComponent(route)+'&amp;id='+Number(id)+'&amp;width='+width+'">'
+ const photo=(id,width,lazy)=>'<img alt="" decoding="async" fetchpriority="'+(lazy?'low':'high')+'" loading="'+(lazy?'lazy':'eager')+'" src="/service/photo?route='+encodeURIComponent(route)+'&amp;id='+Number(id)+'&amp;width='+width+'">'
  const ask='<a class="cta" href="'+base+'#contact/'+t.id+'">Plan this trip</a>'
  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
- ${tripMetadata(t,u.origin)}<link rel="stylesheet" href="/journeys.css"></head><body class="A">
+ ${tripMetadata(t,u.origin)}<link rel="stylesheet" href="/journeys.css"><script src="/events.js" defer></script></head><body class="A">
  <header><a class="brand" href="${base}">INDUS CARAVAN</a>${ask}</header><main>
  <a class="back" href="${base}#tours">← All journeys</a>
  <section class="split"><div>${t.cover?photo(t.cover,960,false):''}</div><article>
