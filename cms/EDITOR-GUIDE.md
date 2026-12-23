@@ -26,3 +26,12 @@ Assign responsibility, record a short internal note and set the status to match 
 Run `node --test explore.test.mjs` in cms. Use the disposable HTTP suite in README for database integration. Never run fixtures against hosted staging. Inspect window.previewEvents in a test browser. Only event names and tour paths appear. No tag vendor is connected. Expect generate_lead only for a new accepted CMS submission and sample_enquiry only for the sample form. Check refusal, consent and withdrawal before enabling any tracking vendor in future.
 
 Keep noindex and the existing staging guards. Existing sitemap and robots routes stay unchanged. Public routing, accessible image captions on final templates, final designs, email delivery, analytics activation and cutover require separate review.
+
+## Editorial homepage on protected staging
+
+1. Sign in at /admin with an editor or administrator account. In the same browser, open /journeys?draft=1. The editor preview can include unapproved content. Never distribute a signed-in session.
+2. Use Homepage to set the opening headline, introduction, hero and ordered featured tours. Pair the hero with the first featured tour. Add a cover to each tour. The first three journeys with covers supply the carousel.
+3. Use Website for the overview, credentials, FAQs and approved testimonials. The Homepage and Website globals remain restricted to signed-in staff. Without a CMS session, /journeys shows only published tour information and linked tour imagery.
+4. Check region, interest, season and duration in Tours. Filters use the actual CMS labels. Open the itinerary, check inclusions and photos, then return to confirm the filters. Saved journeys last until reload.
+5. The draft view disables submission. In /journeys, submit only synthetic test data using an @example.invalid address. Check Enquiries for the selected route, visitor type and simulated delivery. No external email is sent.
+6. Review the published-only list in /journeys. An empty list is expected before approvals. Keep imported tours in draft until authorised. The root address continues to open the admin interface.

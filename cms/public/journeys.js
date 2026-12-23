@@ -123,9 +123,10 @@ async function render(){
  }
  if(version!==revision)return
  $('app').innerHTML=header(landing)+html+footer()
+ wire()
  if($('list'))document.querySelector('[name=search]').oninput=$('filters').oninput
  document.title=($('app').querySelector('h1')?.textContent||'Explore Pakistan')+' | Indus Caravan'
- wire();scrollTo(0,0)
+ scrollTo(0,0)
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('button,a')
