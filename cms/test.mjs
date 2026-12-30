@@ -1,3 +1,4 @@
+import {stageArticles} from './tools/import-articles.mjs'
 import assert from 'node:assert/strict'
 import {randomBytes} from 'node:crypto'
 import {getPayload} from 'payload'
@@ -30,6 +31,14 @@ try {
   await assert.rejects(app.update({...author,...update,draft:true,data:{title:'Overwrite',_status:'draft'}}))
   await assert.rejects(app.create({...author,collection:'articles',data:{...article,slug:'another',_status:'published'}}),/Reviewer approval/)
   console.log('PASS: author drafts, reviewer release and enquiry role isolation')
+  const batch=[{sourceID:21,issues:[],data:{...article,slug:'walk-wp',sourcePath:'/blog/walk/',tags:['hiking'],seoTitle:'Walk',seoDescription:'Day walk',_status:'draft'}}]
+  assert.equal((await stageArticles(app,batch)).created,0)
+  await assert.rejects(stageArticles(app,batch.concat(batch),{apply:true}),/Duplicate/)
+  assert.equal((await stageArticles(app,batch,{apply:true})).created,1)
+  assert.equal((await stageArticles(app,batch,{apply:true})).skipped,1)
+  await assert.rejects(stageArticles(app,[{...batch[0],data:{...batch[0].data,slug:'changed'}}],{apply:true}),/conflict/)
+  assert.equal((await app.find({collection:'articles',where:{slug:{equals:'walk-wp'}}})).docs[0]._status,'draft')
+  console.log('PASS: WordPress draft import, dry run, duplicate protection, repeat and conflict handling')
   await assert.rejects(app.create({...auth,collection:'users',data:{email:'bad@example.invalid',password,role:'admin'}}),e=>e.status===403)
   const dest=await app.create({...auth,collection:'destinations',data:{name:'Demo valley',_status:'published'}})
   const data=await sharp({create:{width:30,height:30,channels:3,background:'green'}}).png().toBuffer()
