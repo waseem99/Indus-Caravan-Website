@@ -33,9 +33,10 @@ export const redirects={slug:'redirects',access:{read:staff,create:admin,update:
   if(rules.docs.some(r=>r.id!==originalDoc?.id))throw Error('Redirect chains are disabled')
   return data
  }]}}
+const sales=ctx=>staff(ctx)||ctx.req.user?.role==='enquiries'
 export const enquiries={
  slug:'enquiries',admin:{useAsTitle:'name',defaultColumns:['name','country','visitor','tour','status','assignedTo','delivery','createdAt']},
- access:{create:never,read:staff,update:staff,delete:admin},
+ access:{create:never,read:sales,update:sales,delete:admin},
  fields:[
  ...[line('requestKey',{unique:true,required:true}),line('name'),{name:'email',type:'email'},line('country'),select('visitor',['traveller','agent']),line('tour'),line('dates'),{name:'groupSize',type:'number'},long('message'),line('referrer'),{name:'campaign',type:'json'},select('delivery',['pending','simulated','failed','sent'])].map(f=>({...f,access:{update:never},admin:{readOnly:true}})),
  select('status',['new','contacted','qualified','converted','closed']),

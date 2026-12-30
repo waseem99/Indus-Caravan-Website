@@ -1,3 +1,4 @@
+import {articles} from './articles.mjs'
 import {settings,activity,enquiries,redirects,tracked,mail} from './modules.mjs'
 import { buildConfig } from 'payload'
 import { postgresAdapter } from '@payloadcms/db-postgres'
@@ -12,6 +13,6 @@ export default buildConfig({
   admin:{user:'users',meta:{titleSuffix:' · Indus Caravan CMS'}},
   db:postgresAdapter({schemaName:'indus_cms_preview',pool:{connectionString:process.env.DATABASE_URL,max:3},push:false}),
   upload:{limits:{fileSize:2097152},abortOnLimit:true},
-  email:mail,collections:[...[users,destinations,media,tours,enquiries,redirects].map(tracked),files,activity],globals:[site,settings].map(tracked),
+  email:mail,collections:[...[users,destinations,media,tours,enquiries,redirects,articles].map(tracked),files,activity],globals:[site,settings].map(tracked),
   graphQL:{disable:true},typescript:{autoGenerate:false}
 })

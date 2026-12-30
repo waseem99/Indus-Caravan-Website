@@ -66,9 +66,33 @@ try{
   const list=await fetch(base+'/explore')
   assert.match(list.headers.get('x-robots-tag'),/noindex/)
   assert.doesNotMatch(await list.text(),/trek99/)
-  const published={title:'Test journey',route:'/tour/tour98/',cover:doc.id,duration:'1 day',season:'Spring',
+  const place=(await (await request('destinations',editor,{name:'Test valley',_status:'published'},201)).json()).doc
+  const published={destinations:[place.id],difficulty:'Moderate',title:'Test journey',route:'/tour/tour98/',cover:doc.id,duration:'1 day',season:'Spring',
     itinerary:[{period:'Morning',description:'Walk'}],_status:'published'}
-  await request('tours',editor,published,201)
+  const tripId=(await (await request('tours',editor,published,201)).json()).doc.id
+  const journal=(suffix='',token)=>fetch(base+'/journal'+suffix,{headers:token?{Authorization:'JWT '+token}:{}})
+  const article={title:'Orchards',slug:'orchards',category:'Valleys',tags:['spring'],byline:'Test writer',
+    summary:'Field notes',body:'<script>alert(1)</script>',sourcePath:'/old-site/',cover:doc.id,
+    destinations:[place.id],relatedTours:[tripId],_status:'published'}
+  await request('articles',editor,article,201)
+  await request('articles',editor,{...article,slug:'scheduled',title:'Future article',visibleFrom:new Date(Date.now()+86400000).toISOString()},201)
+  const privateDoc=(await (await request('articles?draft=true',editor,{...article,slug:'unreleased',title:'Unreleased',_status:'draft'},201)).json()).doc
+  const query='?draft='+privateDoc.id
+  assert.equal((await journal(query)).status,403)
+  assert.equal((await journal('?story=unreleased')).status,404)
+  assert.equal((await journal('?story=scheduled&cover=1')).status,404)
+  assert.match(await (await journal(query,editor)).text(),/Unreleased/)
+  const index=await (await journal()).text()
+  assert.match(index,/Orchards/)
+  assert.doesNotMatch(index,/Future article|Unreleased/)
+  const story=await (await journal('?story=orchards')).text()
+  assert.match(story,/tour98/)
+  assert.match(story,/Test valley/)
+  assert.match(story,/&lt;script&gt;/)
+  assert.doesNotMatch(story,/<script>|old-site/)
+  assert.equal((await journal('?story=orchards&cover=1')).headers.get('content-type'),'image/webp')
+  await request('articles',null,null,403)
+  console.log('PASS: journal release dates, draft privacy, safe rendering, cover and related tour')
   assert.match(await (await fetch(base+'/explore')).text(),/Test journey/)
   assert.match(await (await home()).text(),/Test journey/)
   console.log('PASS: homepage access, editor preview, private media and published content')

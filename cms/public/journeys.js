@@ -12,8 +12,8 @@ const priority=[...new Set([...featured,...tours])]
 const slides=priority.filter(t=>t.cover).slice(0,3)
 if(!slides.length&&priority.length)slides.push(priority[0])
 let slide=0,revision=0
-const state={areas:'',themes:'',season:'',duration:'',search:''}
-const attrs={areas:['Region','All regions'],themes:['Experience','All interests'],season:['When','All seasons'],duration:['Duration','Any length']}
+const state={areas:'',themes:'',season:'',duration:'',difficulty:'',places:'',search:''}
+const attrs={areas:['Region','All regions'],themes:['Experience','All interests'],season:['When','All seasons'],duration:['Duration','Any length'],places:['Destination','All destinations'],difficulty:['Difficulty','All levels']}
 const tags=(t,k)=>[].concat(t[k]||[]).filter(Boolean)
 const values=k=>[...new Set(tours.flatMap(t=>tags(t,k)))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
 const options=(k)=>values(k).map(v=>`<option value="${esc(v)}" ${state[k]===v?'selected':''}>${esc(words[v]||v)}</option>`).join('')
@@ -31,7 +31,7 @@ const footer=()=>`<footer>${brand}<a href="/admin">CMS</a><span>${draft?'Editor 
 const clean=()=>Object.keys(state).forEach(k=>state[k]='')
 const results=()=>tours.filter(t=>Object.keys(attrs).every(k=>!state[k]||tags(t,k).includes(state[k]))&&[t.title,t.summary,t.season,t.duration,t.difficulty,...[...tags(t,'areas'),...tags(t,'themes'),...tags(t,'places')].map(x=>words[x]||x)].join(' ').toLowerCase().includes(state.search.trim().toLowerCase()))
 const count=()=>results().length+' '+(results().length===1?'journey':'journeys')
-const filter=home=>`<form id="filters" class="pick ${home?'landing':''}">${Object.entries(attrs).map(([k,[label,any]])=>`<label>${label}<select name="${k}"><option value="">${any}</option>${options(k)}</select></label>`).join('')}${home?'<button class="cta" id="matches">View '+count()+'</button>':'<button type="button" id="clear">Clear filters</button>'}</form>`
+const filter=home=>`<form id="filters" class="pick ${home?'landing':''}">${Object.entries(attrs).filter(([k])=>!['places','difficulty'].includes(k)||(!home&&values(k).length)).map(([k,[label,any]])=>`<label>${label}<select name="${k}"><option value="">${any}</option>${options(k)}</select></label>`).join('')}${home?'<button class="cta" id="matches">View '+count()+'</button>':'<button type="button" id="clear">Clear filters</button>'}</form>`
 const places=t=>tags(t,'places').map(v=>link('place/'+encodeURIComponent(v),v,'link')).join(' · ')
 const save=t=>`<button class="bookmark" data-save="${t.id}" aria-label="Save ${esc(t.title)}" aria-pressed="${saved.has(t.id)}"><svg width="18" height="21" viewBox="0 0 18 21" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 2H16V19L9 14L2 19Z"/></svg></button>`
 const cards=list=>list.map(t=>`<div class="choice"><a class="card" href="#${url(t)}">${img(t)}<small>${esc(tags(t,'themes').map(k=>words[k]||k).join(' · '))}</small><h3>${esc(t.title)}</h3><p>${esc(t.duration)} · ${esc(t.season)}</p><div class="edge">View itinerary →</div></a>${save(t)}</div>`).join('')||'<p>No matches. Clear the filters to see every journey.</p>'

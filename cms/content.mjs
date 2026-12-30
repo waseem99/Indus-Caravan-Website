@@ -4,12 +4,12 @@ const staff = ({req: {user}}) => ['admin','editor'].includes(user?.role)
 const published = ctx => staff(ctx) || { _status: { equals: "published" } }
 export const users = {
   slug:'users', auth:{maxLoginAttempts:5,lockTime:900000,tokenExpiration:7200,forgotPassword:{expiration:900000}},
-  access:{ create:admin, update:admin, delete:admin, read:ctx=>admin(ctx)|| (staff(ctx)?{id:{equals:ctx.req.user.id}}:false) },
+  access:{ create:admin, update:admin, delete:admin, read:ctx=>admin(ctx)|| (ctx.req.user?.id?{id:{equals:ctx.req.user.id}}:false) },
   hooks:{beforeChange:[async({req,data,operation})=>{
     if(operation==='create' && !(await req.payload.count({collection:'users',req})).totalDocs)data.role='admin'
     return data
   }]},
-  fields:[{name:'role',type:'select',options:['admin','editor'],required:true,defaultValue:'editor'}],
+  fields:[{name:'role',type:'select',options:['admin','editor','author','enquiries'],required:true,defaultValue:'editor'}],
 }
 export const tours = {
   slug:'tours', admin:{useAsTitle:'title',defaultColumns:['title','route','_status','duration','season','updatedAt'],description:'Save as draft while checking dates, image rights and the itinerary. Only published records appear in Explore.'}, versions:{drafts:true},

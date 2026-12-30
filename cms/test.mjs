@@ -15,6 +15,21 @@ try {
   assert.equal(admin.role,'admin')
   const editor=await app.create({collection:'users',data:{email:'editor'+suffix+'@example.invalid',password,role:'editor'}})
   const auth={user:{...editor,collection:'users'},overrideAccess:false}
+  const asRole=async role=>({overrideAccess:false,user:{...await app.create({collection:'users',data:{email:role+suffix+'@example.invalid',password,role}}),collection:'users'}})
+  const author=await asRole('author'), sales=await asRole('enquiries')
+  await assert.rejects(app.find({...author,collection:'enquiries'}))
+  await assert.rejects(app.find({...sales,collection:'articles'}))
+  await app.find({...sales,collection:'enquiries'})
+  const article={title:'A walk',slug:'a-walk',category:'Field notes',byline:'Writer',body:'Day one',summary:'Sample'}
+  const story=await app.create({...author,collection:'articles',draft:true,data:{...article,_status:'draft'}})
+  assert.equal(story._status,'draft')
+  const update={collection:'articles',id:story.id}
+  await app.update({...author,...update,draft:true,data:{title:'Revised',_status:'draft'}})
+  await assert.rejects(app.update({...author,...update,data:{_status:'published'}}),/Reviewer approval/)
+  await app.update({...auth,...update,data:{...article,_status:'published'}})
+  await assert.rejects(app.update({...author,...update,draft:true,data:{title:'Overwrite',_status:'draft'}}))
+  await assert.rejects(app.create({...author,collection:'articles',data:{...article,slug:'another',_status:'published'}}),/Reviewer approval/)
+  console.log('PASS: author drafts, reviewer release and enquiry role isolation')
   await assert.rejects(app.create({...auth,collection:'users',data:{email:'bad@example.invalid',password,role:'admin'}}),e=>e.status===403)
   const dest=await app.create({...auth,collection:'destinations',data:{name:'Demo valley',_status:'published'}})
   const data=await sharp({create:{width:30,height:30,channels:3,background:'green'}}).png().toBuffer()

@@ -49,11 +49,7 @@ export async function submit(app,req){
  let doc
  try{doc=await app.create({collection,data:{requestKey,name,email,country,visitor,tour,dates,groupSize,message,referrer,campaign}})}
  catch(e){const prior=await find();if(prior)return duplicate(prior);throw e}
- let delivery
- try{
-  const result=await app.sendEmail({to:'preview@example.invalid',subject:'New travel enquiry #'+doc.id,text:JSON.stringify({name,email,country,visitor,tour,dates,groupSize,message},null,2)})
-  delivery=result?.simulated?'simulated':'sent'
- }catch{delivery='failed'}
+ const delivery=await notifyPreview(app,doc)
  await app.update({collection,id:doc.id,data:{delivery}})
  if(delivery==='failed')return failure(503,'Notification failed')
  return Response.json({accepted:true,delivery,analytics:tracking('form',tour||'/contact/')},{status:201})
@@ -69,4 +65,19 @@ export async function csv(app,user){
  }
  await app.create({collection:'activity',data:{actor:String(user.id),action:'export',resource:'enquiries',record:String(out.length-1)}})
  return new Response(out.join('\r\n'),{headers:{'Content-Type':'text/csv;charset=utf-8','Content-Disposition':'attachment; filename="enquiries.csv"','Cache-Control':'private,no-store'}})
+}
+
+// The staging transport is a local MIME sink. Do not automatically retry ambiguous failures.
+export async function notifyPreview(app,doc){
+ const {name,email,country,visitor,tour,dates,groupSize,message}=doc
+ const text=['Trip: '+(tour||'General enquiry'),'Dates: '+dates,'Group: '+groupSize,
+   'Type: '+visitor,'From: '+name+' ('+country+')',email,'',message].join('\n')
+ for(let attempt=1;attempt<=2;attempt++){
+  try{
+   const result=await app.sendEmail({to:'preview@example.invalid',subject:'New travel enquiry #'+doc.id,text})
+   return result?.simulated?'simulated':'sent'
+  }catch(err){
+   if(attempt===2||!['ECONNREFUSED','EAI_AGAIN'].includes(err?.code))return 'failed'
+  }
+ }
 }

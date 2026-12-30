@@ -8,7 +8,7 @@ The deployment is a protected Preview. No live domain, mail, WordPress or analyt
 - Website holds the company profile, team, offices, links, reusable sections, banners, FAQs, testimonials, filter labels and page metadata. Review the company credentials and staff roles with the client. The blog path points to the existing WordPress site. Editing blog content remains in WordPress.
 - Homepage holds the introduction, hero and ordered tour recommendations. This global is staff-only and versioned. Website, Tours and Destinations support drafts. Keep imported records unpublished until approved. Use version history to restore older content. To withdraw published tours, unpublish them. Deletion is restricted to administrators.
 - Respect the source route and itinerary grouping. The tour17 draft uses the upcoming 11–18 May 2027 header date in both fields. Confirm availability with the operator before publication. Do not assume missing themes, difficulty or category tags. Check image usage rights, cover choices and accessibility text. Destination descriptions are editorial drafts from source summaries and itinerary details. Photos are associated from source captions. Confirm empty covers manually.
-- Enquiries allow status, owner and internal notes. Do not put customer details in logs, URLs or analytics. Use synthetic test addresses in Preview. The transport generates MIME in memory and discards it, including password resets. It cannot deliver externally. A lost permanent admin password requires operator assistance until an approved mail provider is connected. Review failed or pending notifications before manually following up. No automatic retry sends.
+- Enquiries allow status, owner and internal notes. Do not put customer details in logs, URLs or analytics. Use synthetic test addresses in Preview. The transport generates MIME in memory and discards it, including password resets. It cannot deliver externally. A lost permanent admin password requires operator assistance until an approved mail provider is connected. Review failed or pending notifications before manually following up. Only connection refusal and temporary DNS resolution failures retry once in the preview transport.
 - A production privacy policy, deletion schedule, account recovery procedure, email sender and recipient are pending approval. Do not collect real traveller data in Preview. Admin deletion removes the active enquiry. Backup retention and external copies must also be covered by the final policy.
 
 ## HTTP contract
@@ -68,3 +68,17 @@ The scheduled check must call both endpoints via the Vercel connection. It is an
 ## Editorial corrections
 
 The optional one-time tools/editorial.mjs input is a private, gzip-compressed base64 JSON bundle named editorial.b64. Keys are covers (destination to original URL), alts (URL to previous and reviewed caption), and seo (route to description). Use only on the original staging import with no active editors. Do not rerun automatically. It fills blanks on drafts, applies reviewed captions only when the previous tour title still matches, and verifies that core tour details and publication states did not change. The six area assignments and nine theme assignments are editorial suggestions, not original filter memberships. Original filter sets remain available in tools/filters.json. Confirm them before publishing. The Karachi cover is from the company blog, used as a staging draft asset only. Confirm reuse rights before launch.
+
+## Journal pilot and migration preparation
+
+The new Articles collection runs alongside WordPress. Keep the existing blog URL and WordPress editorial process until a cutover is approved. The journal uses plain text. Media, rich formatting, internal links, original dates and final redirect mapping require review before import. Raw article endpoints require editorial access. The protected /journal page uses publication status and an optional time gate. Do not enable live delivery or indexing for this exercise.
+
+Run the existing migrations and tests on separate fresh local databases as described in README. Also run the following from cms.
+
+    node --test explore.test.mjs notify.test.mjs
+    python3 -B tools/test_wp_review.py
+    python3 -B tools/wp_review.py /private/path/posts.json
+
+Use one combined JSON array from WordPress REST posts with _embed. Keep exports outside the repository. The dry run checks duplicate IDs, paths and slugs across the input, identifies missing fields, maps terms and Yoast fields, and prints counts only. It does not fetch files, write CMS records or check existing database collisions. Review flagged records before any import.
+
+The journal migration creates new tables and roles. Take and verify a backup on the original revision before migrating. The recovery drill expects matching migration versions. Rollback drops article data and requires prior review and reassignment of author and enquiries accounts. Never automatically promote them to editor.

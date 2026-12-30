@@ -49,3 +49,14 @@ Keep noindex and the existing staging guards. Existing sitemap and robots routes
 Use synthetic details only. With a published tour selected, open its itinerary, bookmark it, then start an enquiry. The local previewEvents array shows page_view, view_item_list, filter_journeys, view_item, add_to_wishlist, remove_from_wishlist, select_enquiry, form_start and generate_lead as applicable. It resets at page load and holds at most 150 events. Drafts never report events. Only the event name and a controlled page path are recorded. No tracking vendor is connected.
 
 A successful new submission records generate_lead once. Do not include clicks, validation failures, duplicates or unavailable responses in conversions. Check that the simulated delivery and campaign fields appear in the editor's Enquiries list. Test staff-only /service/report after edits. Flags identify items to review, not authorised changes or confirmed departure dates.
+
+## Blog onboarding exercise
+
+Use a disposable database and fictional material. The existing WordPress link stays in place.
+The Journal is a separate preview, not a migration of the live blog.
+
+1. Sign in as an author. Under Blog → Articles, add a title, unique lowercase slug, byline, category, tags, short summary and plain-text paragraphs. Save Draft, then open Preview in the signed-in browser. The author role is for a shared writing desk. Authors can see each other's articles and edit unpublished drafts.
+2. As an editor, review the copy, add a credited cover with alt text, select destinations and related tours, and check search title and description. Only released journeys and destinations appear on the story.
+3. With a test article, choose a future Visible From time, verify the timezone and publish in the isolated database. The journal checks this time at each request. This is not a background job. Confirm the article is absent at /journal and the signed-in draft preview still works.
+4. Clear Visible From and publish the fixture again. Check /journal on mobile and desktop, open the article and follow its tour link. Save a draft revision and compare with the released copy. Review version history before restoring.
+5. Use the enquiries role for lead follow-up without article access. Existing editors retain enquiry access. Preview notifications stay simulated. A connection refusal or temporary DNS failure gets one retry. Check other failures manually before resubmitting.
